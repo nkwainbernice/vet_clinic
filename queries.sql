@@ -98,3 +98,88 @@ SELECT a.name FROM animals a JOIN species s ON a.species_id = s.id JOIN owners o
 SELECT a.name FROM animals a JOIN owners o ON a.owner_id = o.id WHERE o.full_name = 'Dean Winchester' AND a.escape_attempts = 0;
 /*Who owns the most animals?*/
 SELECT o.full_name, COUNT(*) AS animal_count FROM owners o JOIN animals a ON o.id = a.owner_id GROUP BY o.full_name ORDER BY animal_count DESC LIMIT 1;
+
+/* queries questions for the following*/
+/*Who was the last animal seen by William Tatcher*/
+SELECT a.name AS animal_name, v.visit_date
+FROM visits v
+JOIN animals a ON v.animal_id = a.id
+JOIN vets vt ON v.vet_id = vt.id
+WHERE vt.name = 'William Tatcher'
+ORDER BY v.visit_date DESC
+LIMIT 1;
+/*How many different animals did Stephanie Mendez see?*/
+SELECT COUNT(DISTINCT v.animal_id) AS animals_seen
+FROM visits v
+JOIN vets vt ON v.vet_id = vt.id
+WHERE vt.name = 'Stephanie Mendez';
+/*List all vets and their specialties, including vets with no specialties*/
+SELECT
+    vt.name AS vet,
+    s.name AS specialty
+FROM vets vt
+LEFT JOIN specializations sp
+    ON vt.id = sp.vet_id
+LEFT JOIN species s
+    ON sp.species_id = s.id
+ORDER BY vt.name;
+/*List all animals that visited Stephanie Mendez between April 1st and August 30th, 2020*/
+SELECT DISTINCT a.name
+FROM visits v
+JOIN animals a ON v.animal_id = a.id
+JOIN vets vt ON v.vet_id = vt.id
+WHERE vt.name = 'Stephanie Mendez'
+  AND v.visit_date BETWEEN '2020-04-01' AND '2020-08-30';
+  /*What animal has the most visits to vets?*/
+  SELECT
+    a.name,
+    COUNT(*) AS total_visits
+FROM visits v
+JOIN animals a ON v.animal_id = a.id
+GROUP BY a.id, a.name
+ORDER BY total_visits DESC
+LIMIT 1;
+/*Who was Maisy Smith's first visit?*/
+SELECT
+    a.name AS animal_name,
+    v.visit_date
+FROM visits v
+JOIN animals a ON v.animal_id = a.id
+JOIN vets vt ON v.vet_id = vt.id
+WHERE vt.name = 'Maisy Smith'
+ORDER BY v.visit_date
+LIMIT 1;
+/*Details for most recent visit: animal information, vet information, and date of visit*/
+SELECT
+    a.*,
+    vt.*,
+    v.visit_date
+FROM visits v
+JOIN animals a ON v.animal_id = a.id
+JOIN vets vt ON v.vet_id = vt.id
+ORDER BY v.visit_date DESC
+LIMIT 1;
+/*How many visits were with a vet that did not specialize in that animal's species?*/
+SELECT COUNT(*) AS visits_without_specialization
+FROM visits v
+JOIN animals a
+    ON v.animal_id = a.id
+LEFT JOIN specializations sp
+    ON sp.vet_id = v.vet_id
+   AND sp.species_id = a.species_id
+WHERE sp.vet_id IS NULL;
+/*What specialty should Maisy Smith consider getting?*/
+SELECT
+    s.name AS species,
+    COUNT(*) AS visits_count
+FROM visits v
+JOIN vets vt
+    ON v.vet_id = vt.id
+JOIN animals a
+    ON v.animal_id = a.id
+JOIN species s
+    ON a.species_id = s.id
+WHERE vt.name = 'Maisy Smith'
+GROUP BY s.id, s.name
+ORDER BY visits_count DESC
+LIMIT 1;
