@@ -125,3 +125,68 @@ VALUES
 ((SELECT id FROM animals WHERE name = 'Blossom'), (SELECT id FROM vets WHERE name = 'Stephanie Mendez'), '2020-05-24'),
 ((SELECT id FROM animals WHERE name = 'Blossom'), (SELECT id FROM vets WHERE name = 'William Tatcher'), '2021-01-11');
  
+
+ INSERT INTO visits (animal_id, vet_id, date_of_visit)
+SELECT *
+FROM (SELECT id FROM animals) animal_ids,
+     (SELECT id FROM vets) vets_ids,
+     generate_series(
+       '1980-01-01'::timestamp,
+       '2021-01-01',
+       '4 hours'
+     ) visit_timestamp;
+
+     INSERT INTO owners (full_name, email)
+SELECT
+  'Owner ' || generate_series(1,2500000),
+  'owner_' || generate_series(1,2500000) || '@mail.com';
+
+  -- verify the queries are slow
+
+  EXPLAIN ANALYZE
+SELECT COUNT(*)
+FROM visits
+WHERE animal_id = 4;
+
+INSERT INTO visits (animal_id, vet_id, date_of_visit)
+SELECT *
+FROM (SELECT id FROM animals) animal_ids,
+     (SELECT id FROM vets) vets_ids,
+     generate_series(
+       '1980-01-01'::timestamp,
+       '2021-01-01',
+       '4 hours'
+     ) visit_timestamp;
+
+     INSERT INTO owners (full_name, email)
+SELECT
+  'Owner ' || generate_series(1,2500000),
+  'owner_' || generate_series(1,2500000) || '@mail.com';
+
+  --verifying if queries are slow  --
+
+  EXPLAIN ANALYZE
+SELECT COUNT(*)
+FROM visits
+WHERE animal_id = 4;
+
+EXPLAIN ANALYZE
+SELECT *
+FROM visits
+WHERE vet_id = 2;
+
+EXPLAIN ANALYZE
+SELECT *
+FROM owners
+WHERE email = 'owner_18327@mail.com';
+
+-- create index to szpeed up the execution time
+CREATE INDEX idx_visits_animal_id
+ON visits(animal_id);
+
+CREATE INDEX idx_owners_email
+ON owners(email);
+
+CREATE INDEX idx_visits_vet_id
+ON visits(vet_id);
+
